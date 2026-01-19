@@ -7,14 +7,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
 @RequiredArgsConstructor
-public class JwtLoginFilter extends OncePerRequestFilter {
-
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private final JWTUtils jwtUtils;
     private final AuthenticationManager authenticationManager;
 
     @Override
@@ -23,10 +23,23 @@ public class JwtLoginFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        try{
-
-            Authentication authResult=
-                    authenticationManager.authenticate()
+        //인증 안된 authentication 만들기
+        Authentication auth = jwtUtils.convert(request);
+        if (auth == null) {
+            filterChain.doFilter(request, response);
+            return;
         }
+
+
+        Authentication authResult = authenticationManager.authenticate(auth);
+        if (authResult == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authResult);
+
+        filterChain.doFilter(request, response);
     }
 }

@@ -15,11 +15,10 @@ import java.util.Date;
 
 @Component
 public class JWTUtils implements AuthenticationConverter {
-
-    private final String secretBase64 = "서버설정에저장한_BASE64_문자열";
+    private final String secretKey = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     private final long accessTokenTime=60*60*1000L/2;
     private final long refreshTokenTime=60*60*1000L;
-    private final SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretBase64));
+    private final SecretKey key = Keys.hmacShaKeyFor((secretKey.getBytes()));
 
     public String makeAccessToken(long userId){
         return makeToken(String.valueOf(userId),accessTokenTime);

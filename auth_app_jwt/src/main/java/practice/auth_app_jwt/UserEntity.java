@@ -20,12 +20,14 @@ public class UserEntity {
     )
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     private UserRole userRole;
 
     private String name;
 
     private String kakaoId;
 
+    @Enumerated(EnumType.STRING)
     private OAuth2Provider provider;
 
     public static UserEntity createKakaoUserEntity(

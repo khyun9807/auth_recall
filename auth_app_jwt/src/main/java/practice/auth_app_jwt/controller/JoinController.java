@@ -2,6 +2,9 @@ package practice.auth_app_jwt.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,14 +24,17 @@ public class JoinController {
     private final LoginService loginService;
 
     @PostMapping("/join")
-    public LoginResponseDTO join(
+    public ResponseEntity<LoginResponseDTO> join(
             @RequestBody JoinRequestDTO joinRequestDTO,
             HttpServletResponse response
     ){
         KakaoInfo kakaoInfo = kakaoOAuthService.getKakaoInfo(joinRequestDTO.getOAuthToken());
 
         joinService.join(kakaoInfo);
+        LoginResponseDTO loginResponseDTO = loginService.loginWithKakao(kakaoInfo, response);
 
-        return loginService.loginWithKakao(kakaoInfo,response);
+        return ResponseEntity.ok(
+                loginResponseDTO
+        );
     }
 }

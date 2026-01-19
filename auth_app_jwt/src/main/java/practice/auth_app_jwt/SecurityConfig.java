@@ -12,43 +12,44 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import practice.auth_app_jwt.jwt.JWTUtils;
 import practice.auth_app_jwt.jwt.JwtAuthenticationProvider;
-import practice.auth_app_jwt.jwt.JwtLoginFilter;
-import practice.auth_app_jwt.jwt.JwtValidateFilter;
+import practice.auth_app_jwt.jwt.JwtAuthenticationFilter;
 
 @Configuration
 @RequiredArgsConstructor
 @EnableWebSecurity
-public class SecurityConfig extends UsernamePasswordAuthenticationFilter {
+public class SecurityConfig {
 
     private final JwtAuthenticationProvider jwtAuthenticationProvider;
-
-    @Bean
-    public BCryptPasswordEncoder bCryptPasswordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    private final JWTUtils jwtUtils;
 
     @Bean
     public AuthenticationManager authenticationManager() {
         return new ProviderManager(jwtAuthenticationProvider);
     }
 
-
+    @Bean
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter(jwtUtils, authenticationManager());
+    }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity){
-        httpSecurity.csrf(AbstractHttpConfigurer::disable);
-        httpSecurity.formLogin(AbstractHttpConfigurer::disable);
-        httpSecurity.httpBasic(AbstractHttpConfigurer::disable);
-        httpSecurity.sessionManagement(
-                session->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-        );
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
+        httpSecurity.csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .rememberMe(AbstractHttpConfigurer::disable)
+                .sessionManagement(
+                        session ->
+                                session.sessionCreationPolicy(
+                                        SessionCreationPolicy.STATELESS
+                                )
+                );
 
         httpSecurity.authorizeHttpRequests(
-                auth->auth
+                auth -> auth
                         .requestMatchers(
                                 "/",
                                 "/login",
@@ -64,13 +65,8 @@ public class SecurityConfig extends UsernamePasswordAuthenticationFilter {
         );
 
 
-        httpSecurity.addFilterBefore(
-                new JwtValidateFilter(),
-                JwtLoginFilter.class
-        );
-
         httpSecurity.addFilterAt(
-                new JwtLoginFilter(),
+                jwtAuthenticationFilter(),
                 UsernamePasswordAuthenticationFilter.class
         );
 
